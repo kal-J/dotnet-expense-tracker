@@ -13,36 +13,50 @@ A RESTful API for personal expense tracking built with .NET 10 and Entity Framew
 
 ## Features
 
-- 🔐 **User Authentication** - Register and login with JWT tokens
-- 💰 **Transaction Management** - Full CRUD for income and expenses
-- 📊 **Financial Summaries** - Balance overview and category breakdowns
-- 🏷️ **Categories** - Organize transactions by custom categories
-- 🔒 **User Isolation** - Each user only sees their own data
+- **User Authentication** - Register and login with JWT tokens
+- **Transaction Management** - Full CRUD for income and expenses
+- **Financial Summaries** - Balance overview and category breakdowns
+- **Categories** - Organize transactions by custom categories
+- **User Isolation** - Each user only sees their own data
+
+## Architecture
+
+The API follows a layered architecture:
+
+```
+Controllers → Services → Repositories → Database
+```
+
+- **Controllers** - Handle HTTP requests/responses only
+- **Services** - Contain all business logic
+- **Repositories** - Data access layer
 
 ## Project Structure
 
 ```
 api/
 ├── Controllers/
-│   ├── AuthController.cs       # Registration & login endpoints
-│   └── TransactionController.cs # Transaction CRUD & summaries
+│   ├── AuthController.cs          # Registration & login endpoints
+│   └── TransactionController.cs   # Transaction CRUD & summaries
 ├── Data/
-│   └── ApplicationDbContext.cs # EF Core database context
+│   └── ApplicationDbContext.cs    # EF Core database context
 ├── DTOs/
-│   ├── Auth.cs                 # Auth request/response DTOs
-│   ├── Summary.cs              # Balance & category summary DTOs
-│   └── Transaction.cs          # Transaction request/response DTOs
+│   ├── Auth.cs                    # Auth request/response DTOs
+│   ├── Summary.cs                 # Balance & category summary DTOs
+│   └── Transaction.cs             # Transaction request/response DTOs
+├── Migrations/                    # EF Core migrations
 ├── Models/
-│   ├── Transaction.cs          # Transaction entity
-│   └── User.cs                 # User entity
+│   ├── Transaction.cs             # Transaction entity
+│   └── User.cs                    # User entity
 ├── Repositories/
-│   ├── TransactionRepository.cs # Transaction data access
-│   └── UserRepository.cs        # User data access
+│   ├── TransactionRepository.cs   # Transaction data access
+│   └── UserRepository.cs          # User data access
 ├── Services/
-│   └── AuthService.cs          # Password hashing & JWT generation
-├── Program.cs                  # Application entry point
-├── appsettings.json            # Configuration
-└── api.csproj                  # Project dependencies
+│   ├── AuthService.cs             # Auth logic, password hashing & JWT
+│   └── TransactionService.cs      # Transaction business logic
+├── Program.cs                     # Application entry point
+├── appsettings.json               # Configuration template
+└── api.csproj                     # Project dependencies
 ```
 
 ## Prerequisites
@@ -59,14 +73,25 @@ git clone <repository-url>
 cd api
 ```
 
-### 2. Configure the Database
+### 2. Configure the Application
 
-Update the connection string in `appsettings.json`:
+Copy the example config and update with your settings:
+
+```bash
+cp appsettings.Development.json.example appsettings.Development.json
+```
+
+Update `appsettings.Development.json` with your database credentials and JWT secret:
 
 ```json
 {
   "ConnectionStrings": {
     "DefaultConnection": "Server=localhost,1433;Database=ExpenseTracker;User Id=sa;Password=YourPassword;TrustServerCertificate=True;"
+  },
+  "Jwt": {
+    "Key": "your-super-secret-key-that-should-be-at-least-32-characters-long",
+    "Issuer": "ExpenseTrackerAPI",
+    "Audience": "ExpenseTrackerClient"
   }
 }
 ```
@@ -79,42 +104,27 @@ docker run -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=YourPassword123!" \
   -d mcr.microsoft.com/mssql/server:2022-latest
 ```
 
-### 3. Configure JWT Settings
+> **Important:** Use a strong, unique JWT key in production and store it securely (e.g., environment variables, Azure Key Vault).
 
-Update the JWT configuration in `appsettings.json`:
-
-```json
-{
-  "Jwt": {
-    "Key": "your-super-secret-key-that-should-be-at-least-32-characters-long",
-    "Issuer": "ExpenseTrackerAPI",
-    "Audience": "ExpenseTrackerClient"
-  }
-}
-```
-
-> ⚠️ **Important:** Use a strong, unique key in production and store it securely (e.g., environment variables, Azure Key Vault).
-
-### 4. Apply Database Migrations
+### 3. Apply Database Migrations
 
 ```bash
-dotnet ef migrations add InitialCreate
 dotnet ef database update
 ```
 
-### 5. Run the Application
+### 4. Run the Application
 
 ```bash
 dotnet run
 ```
 
 The API will be available at:
-- HTTP: `http://localhost:5000`
-- HTTPS: `https://localhost:5001`
+- HTTP: `http://localhost:5173`
+- HTTPS: `https://localhost:7086`
 
-### 6. Access API Documentation
+### 5. Access API Documentation
 
-Navigate to `https://localhost:5001/swagger` for interactive API documentation.
+Navigate to `https://localhost:7086/swagger` for interactive API documentation.
 
 ## API Endpoints
 
@@ -125,7 +135,7 @@ Navigate to `https://localhost:5001/swagger` for interactive API documentation.
 | POST | `/api/auth/register` | Register a new user |
 | POST | `/api/auth/login` | Login and get JWT token |
 
-### Transactions (🔒 Requires Authentication)
+### Transactions (Requires Authentication)
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -137,7 +147,7 @@ Navigate to `https://localhost:5001/swagger` for interactive API documentation.
 | PUT | `/api/transaction/{id}` | Update a transaction |
 | DELETE | `/api/transaction/{id}` | Delete a transaction |
 
-### Summaries (🔒 Requires Authentication)
+### Summaries (Requires Authentication)
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -151,7 +161,7 @@ Navigate to `https://localhost:5001/swagger` for interactive API documentation.
 ### Register a New User
 
 ```bash
-curl -X POST https://localhost:5001/api/auth/register \
+curl -X POST http://localhost:5173/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{
     "username": "john",
@@ -174,7 +184,7 @@ curl -X POST https://localhost:5001/api/auth/register \
 ### Login
 
 ```bash
-curl -X POST https://localhost:5001/api/auth/login \
+curl -X POST http://localhost:5173/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "john@example.com",
@@ -185,7 +195,7 @@ curl -X POST https://localhost:5001/api/auth/login \
 ### Create a Transaction
 
 ```bash
-curl -X POST https://localhost:5001/api/transaction \
+curl -X POST http://localhost:5173/api/transaction \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{
@@ -202,7 +212,7 @@ curl -X POST https://localhost:5001/api/transaction \
 ### Get Balance
 
 ```bash
-curl -X GET https://localhost:5001/api/transaction/balance \
+curl -X GET http://localhost:5173/api/transaction/balance \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
@@ -254,4 +264,3 @@ Tokens expire after **7 days**.
 ## License
 
 MIT
-
