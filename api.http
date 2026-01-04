@@ -1,0 +1,123 @@
+@baseUrl = http://localhost:5173
+@token = your-jwt-token-here
+
+### Register User
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "Password123!"
+}
+
+###
+
+### Login User
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Password123!"
+}
+
+###
+
+### Get All Transactions (requires auth)
+GET {{baseUrl}}/api/transaction
+Accept: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Add Expense
+POST {{baseUrl}}/api/transaction/expense
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 45.50,
+  "description": "Grocery shopping",
+  "date": "2026-01-04T10:30:00Z",
+  "category": "Food",
+  "type": "Expense",
+  "paymentMethod": "Credit Card",
+  "notes": "Weekly groceries"
+}
+
+###
+
+### Add Income
+POST {{baseUrl}}/api/transaction/income
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 3000.00,
+  "description": "Monthly Salary",
+  "date": "2026-01-01T00:00:00Z",
+  "category": "Salary",
+  "type": "Income",
+  "paymentMethod": "Bank Transfer"
+}
+
+###
+
+### Get Balance
+GET {{baseUrl}}/api/transaction/balance
+Accept: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Get Categories
+GET {{baseUrl}}/api/transaction/categories
+Accept: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Get Expenses Summary
+GET {{baseUrl}}/api/transaction/summary/expenses
+Accept: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Get Income Summary
+GET {{baseUrl}}/api/transaction/summary/income
+Accept: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Get Single Transaction
+GET {{baseUrl}}/api/transaction/1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Update Transaction
+PUT {{baseUrl}}/api/transaction/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 50.00,
+  "description": "Updated grocery shopping",
+  "date": "2026-01-04T10:30:00Z",
+  "category": "Food",
+  "type": "Expense",
+  "paymentMethod": "Debit Card"
+}
+
+###
+
+### Delete Transaction
+DELETE {{baseUrl}}/api/transaction/1
+Authorization: Bearer {{token}}
+
+###

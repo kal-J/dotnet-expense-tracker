@@ -1,0 +1,26 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost,1433;Database=ExpenseTracker;User Id=sa;Password=password!123;TrustServerCertificate=True;"
+  },
+  "Jwt": {
+    "Key": "your-super-secret-key-that-should-be-at-least-32-characters-long",
+    "Issuer": "ExpenseTrackerAPI",
+    "Audience": "ExpenseTrackerClient"
+  },
+  "Kestrel": {
+    "Endpoints": {
+      "Http": {
+        "Url": "http://localhost:5173"
+      },
+      "Https": {
+        "Url": "https://localhost:7086"
+      }
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}
